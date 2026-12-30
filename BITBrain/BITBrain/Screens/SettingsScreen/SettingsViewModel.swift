@@ -9,8 +9,20 @@ import Foundation
 
 class SettingsViewModel: ObservableObject {
 
-    let authService = AuthenticationManager.shared
-    let userDefaultsHelper = UserDefaultsHelper()
+    // MARK: - Properties
+
+    var authService: AuthenticationManagerProtocol
+    var userDefaultsHelper: UserDefaultsHelperProtocol
+
+    // MARK: - Init
+
+    init(authService: AuthenticationManagerProtocol = AuthenticationManager.shared,
+         userDefaultsHelper: UserDefaultsHelperProtocol = UserDefaultsHelper()) {
+        self.authService = authService
+        self.userDefaultsHelper = userDefaultsHelper
+    }
+
+    // MARK: - Methods
 
     func logout() async {
         await authService.signOut()
