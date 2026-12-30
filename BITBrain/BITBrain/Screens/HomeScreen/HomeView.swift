@@ -24,6 +24,15 @@ struct HomeView: View {
     @State private var isTutorialPresented = false
     @State private var isCustomSheetPresented = false
     @State private var apiKeyValue = ""
+    @State private var isPermissionAlertPresented = false
+
+    // MARK: - Private properties
+
+    private var notificationService: NotificationServiceProtocol {
+        LocalNotificationService {
+            isPermissionAlertPresented = true
+        }
+    }
 
     // MARK: - Layout
 
@@ -115,6 +124,17 @@ struct HomeView: View {
         }
         .onAppear {
             apiKeyValue = userDefaultsHelper.getOpenAiAPIToken() ?? ""
+            Task {
+                await notificationService.requestPermissionAndSchedule()
+            }
+        }
+        .alert("Permission denied!", isPresented: $isPermissionAlertPresented) {
+            Button("Settings", role: .none) {
+                UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!, options: [:], completionHandler: nil)
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Please turn on notifications to be reminded about the Supabase project activity requirement.")
         }
     }
 }
